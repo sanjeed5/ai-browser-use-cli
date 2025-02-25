@@ -1,0 +1,6 @@
+---
+description: For package management
+globs: **/*
+alwaysApply: true
+---
+Use uv for dependency management instead of pip. 

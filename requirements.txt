@@ -1,0 +1,10 @@
+# This file is for compatibility with both uv and pip users
+# It references the dependencies defined in pyproject.toml
+
+# Install the package and its dependencies
+-e .
+
+# For development, install with:
+# pip install -e ".[dev]"
+# or
+# uv pip install -e ".[dev]" 
