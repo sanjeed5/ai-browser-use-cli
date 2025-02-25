@@ -109,9 +109,14 @@ def setup_environment():
     
     return True
 
-async def run_task(task, headless=False):
+async def run_task(task, headless=False, file_content=None):
     """
     Run a browser automation task.
+    
+    Args:
+        task (str): The task description
+        headless (bool): Whether to run the browser in headless mode
+        file_content (str, optional): Additional content from a file to append to the task
     """
     # Import here to avoid circular imports
     from dotenv import load_dotenv
@@ -128,6 +133,11 @@ async def run_task(task, headless=False):
         model=DEFAULT_MODEL,
         max_retries=MAX_RETRIES,
     )
+    
+    # If file content is provided, append it to the task
+    if file_content:
+        task = f"{task}\n\nAdditional context from file:\n{file_content}"
+        logger.info("Added file content to task prompt")
     
     logger.info(f"Running task: {task}")
     
@@ -188,6 +198,7 @@ def main():
     parser.add_argument("--headless", action="store_true", help="Run browser in headless mode")
     parser.add_argument("--setup", action="store_true", help="Run setup only without executing a task")
     parser.add_argument("--debug", action="store_true", help="Enable debug logging")
+    parser.add_argument("--file", type=str, help="Path to a text file whose contents will be added to the task prompt")
     args = parser.parse_args()
     
     # Set debug logging if requested
@@ -213,12 +224,25 @@ def main():
     # If no task is provided via CLI, use the default example task
     task = args.task or DEFAULT_TASK
     
+    # Read file content if provided
+    file_content = None
+    if args.file:
+        try:
+            with open(args.file, 'r') as f:
+                file_content = f.read()
+            print_status(f"Successfully loaded content from file: {args.file}")
+        except Exception as e:
+            console.print(f"[error]Error reading file {args.file}: {str(e)}")
+            sys.exit(1)
+    
     print_header(f"Running Browser Task", f"Task: {task}")
     if args.headless:
         console.print("[info]Running in headless mode (browser will not be visible)")
+    if file_content:
+        console.print("[info]Added content from file to task prompt")
     
     try:
-        result = asyncio.run(run_task(task, headless=args.headless))
+        result = asyncio.run(run_task(task, headless=args.headless, file_content=file_content))
         print_status("Task completed successfully!")
         print_result(result, "Task Result")
         return 0
@@ -249,6 +273,10 @@ def main_setup():
         console.print("\n[success]✅ Setup completed successfully!")
         console.print("\n[info]You can now run browser automation tasks with:")
         console.print("[highlight]  browser-task \"Your task here\"")
+        console.print("\n[info]Additional options:")
+        console.print("[highlight]  --headless     Run browser in headless mode")
+        console.print("[highlight]  --file FILE    Add content from a text file to the task prompt")
+        console.print("[highlight]  --debug        Enable debug logging")
         return 0
     else:
         console.print("\n[error]❌ Setup failed. Please address the issues above and try again.")

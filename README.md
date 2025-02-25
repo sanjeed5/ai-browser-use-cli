@@ -118,6 +118,9 @@ browser-task --headless "Go to google.com and search for the weather"
 
 # Enable debug logging
 browser-task --debug "Your task here"
+
+# Add content from a text file to the task prompt
+browser-task "Research climate change" --file research_questions.txt
 ```
 
 ### Direct Module Execution
@@ -143,6 +146,7 @@ Here are some example tasks you can try:
 - `browser-task "Go to youtube.com and find the most popular video about machine learning"`
 - `browser-task "Go to wikipedia.com and find information about the Eiffel Tower"`
 - `browser-task "Compare the price of gpt-4o and DeepSeek-V3"`
+- `browser-task "Research the latest AI developments" --file ai_research_topics.txt`
 
 ## Environment Variables
 
@@ -162,12 +166,38 @@ The application will prompt you to enter the API key if it's not found in the en
 - Seamless browser automation using LLMs
 - Headless mode support
 - Detailed logging
+- File input support for complex tasks
 
 ## Configuration
 
 API keys are stored securely in your user configuration directory:
 - Linux/macOS: `~/.config/browser-use-cli/api_keys.env`
 - Windows: `%USERPROFILE%\.config\browser-use-cli\api_keys.env`
+
+## Using File Input
+
+The `--file` parameter allows you to provide additional context or instructions from a text file. This is particularly useful for:
+
+- Complex research tasks with multiple questions
+- Detailed instructions that would be cumbersome to type in the command line
+- Reusable templates for common tasks
+- Structured data that needs to be processed during the browser task
+
+When you use the `--file` parameter, the content of the specified file is appended to your task prompt with a clear separator. The AI model will use this additional context to better understand and execute your task.
+
+Example file content (`research_questions.txt`):
+```
+Please answer the following questions in your research:
+1. What are the latest developments in the field?
+2. Who are the key researchers or organizations?
+3. What are the potential applications?
+4. What ethical considerations are being discussed?
+```
+
+Command:
+```bash
+browser-task "Research quantum computing" --file research_questions.txt
+```
 
 ## Troubleshooting
 
