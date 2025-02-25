@@ -148,6 +148,20 @@ Here are some example tasks you can try:
 - `browser-task "Compare the price of gpt-4o and DeepSeek-V3"`
 - `browser-task "Research the latest AI developments" --file ai_research_topics.txt`
 
+### User Interaction Examples
+
+Try these examples that demonstrate the user interaction capabilities:
+
+- `browser-task "Go to a website that requires login and ask me for credentials"`
+- `browser-task "Search for a product on Amazon and ask me if I want to add it to cart"`
+- `browser-task "Go to a banking website and ask me for OTP when required"`
+
+You can also run our dedicated example script:
+
+```bash
+python examples/user_input_example.py
+```
+
 ## Environment Variables
 
 Create a `.env` file in the root directory with the following variables:
@@ -167,12 +181,23 @@ The application will prompt you to enter the API key if it's not found in the en
 - Headless mode support
 - Detailed logging
 - File input support for complex tasks
+- **User interaction capabilities** - Allow the agent to ask for input during tasks
 
 ## Configuration
 
 API keys are stored securely in your user configuration directory:
 - Linux/macOS: `~/.config/browser-use-cli/api_keys.env`
 - Windows: `%USERPROFILE%\.config\browser-use-cli\api_keys.env`
+
+### Model Configuration
+
+The application uses the `gemini-2.0-flash` model by default, which provides a good balance of performance and speed. This configuration is defined in `browser_use_starter/config.py` and can be modified if needed:
+
+```python
+# LLM settings
+DEFAULT_MODEL = "gemini-2.0-flash"
+MAX_RETRIES = 5
+```
 
 ## Using File Input
 
@@ -198,6 +223,39 @@ Command:
 ```bash
 browser-task "Research quantum computing" --file research_questions.txt
 ```
+
+## User Interaction Features
+
+The Browser Use CLI supports user interaction during browser automation tasks. This is particularly useful for scenarios where the agent needs user input, such as:
+
+- Entering OTPs (One-Time Passwords)
+- Solving CAPTCHAs
+- Providing login credentials
+- Making decisions during the automation process
+
+### Available User Interaction Functions
+
+The agent can use the following functions to interact with the user:
+
+1. **Ask for input** - Prompts the user with a question and waits for their response
+   ```python
+   # Example: Ask the user which website to visit next
+   result = await agent.run_action("Ask user for input", {"question": "What website would you like to visit next?"})
+   ```
+
+2. **Confirm action** - Asks the user to confirm before proceeding with an action
+   ```python
+   # Example: Confirm before making a purchase
+   result = await agent.run_action("Confirm with user", {"message": "Should I proceed with the purchase?"})
+   ```
+
+3. **Enter sensitive information** - Securely collects sensitive information like passwords (input is hidden)
+   ```python
+   # Example: Ask for OTP
+   result = await agent.run_action("Enter sensitive information", {"prompt": "Please enter the OTP sent to your phone"})
+   ```
+
+The agent will automatically determine when to use these functions based on the task description and the current state of the browser.
 
 ## Troubleshooting
 

@@ -36,6 +36,8 @@ from browser_use_starter.config import (
     save_api_key,
     USER_DATA_DIR
 )
+# Import custom actions
+from browser_use_starter.custom_actions import create_controller
 
 def setup_environment():
     """
@@ -150,11 +152,15 @@ async def run_task(task, headless=False, file_content=None):
     # Create browser with the configuration
     browser = Browser(config=browser_config)
     
-    # Create and run agent
+    # Create controller with custom actions
+    controller = create_controller()
+    
+    # Create and run agent with custom controller
     agent = Agent(
         task=task,
         llm=llm,
-        browser=browser
+        browser=browser,
+        controller=controller
     )
     
     try:
