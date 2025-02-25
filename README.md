@@ -11,8 +11,17 @@ A command-line tool for browser automation tasks using LLMs.
 
 ## Installation
 
-### Setup
+### Using PyPI (recommended)
 
+You can install `browser-use-cli` directly from PyPI using `uv`:
+
+```bash
+uv install browser-use-cli
+```
+
+### Manual Installation
+
+If you prefer to install from the source, follow these steps:
 1. Clone this repository:
    ```bash
    git clone https://github.com/sanjeed5/browser-use-cli.git
